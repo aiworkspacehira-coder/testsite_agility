@@ -1,0 +1,119 @@
+<style>
+  .two-imgs-section {
+    display: flex;
+    text-transform: uppercase;
+  }
+
+  .two-imgs-section .img {
+    position: relative;
+    color: #fff;
+    width: 50%;
+    overflow: hidden;
+    transition:all .3s ease-out
+  }
+
+  .two-imgs-section .img:hover {
+    color: #000;
+  }
+
+  .two-imgs-section .img:hover img {
+    transform: scale(1.1);
+  }
+
+  .two-imgs-section img {
+    width: 100%;
+    transition:all .3s ease-out
+  }
+
+  .two-imgs-section .heading {
+    position: absolute;
+    bottom: 20%;
+    left: 10%;
+    text-decoration: underline;
+    font-weight: bold;
+  }
+
+  .two-imgs-section .img.right .heading {
+    left: auto;
+    right: 10%;
+  }
+</style>
+
+<div class="two-imgs-section">
+  <a href="{{ section.settings.left_image_link }}" class="img left">
+    <img
+      src="{{ section.settings.left_image | image_url }}"
+      width="960"
+      height="1420"
+      alt="{{ section.settings.left_image_alt }}"
+    >
+    <span class="heading">{{ section.settings.left_image_heading }}</span>
+  </a>
+  <a href="{{ section.settings.right_image_link }}" class="img right">
+    <img
+      src="{{ section.settings.right_image | image_url }}"
+      width="960"
+      height="1420"
+      alt="{{ section.settings.right_image_alt }}"
+    >
+    <span class="heading">{{ section.settings.right_image_heading }}</span>
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "Two Images",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Left Image"
+    },
+    {
+      "type": "text",
+      "id": "left_image_heading",
+      "label": "Left Image Heading",
+      "default": "Women"
+    },
+    {
+      "type": "url",
+      "id": "left_image_link",
+      "label": "Left Image Link"
+    },
+    {
+      "type": "text",
+      "id": "left_image_alt",
+      "label": "Left Image Alt Text",
+      "default": "Women"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_image",
+      "label": "Right Image"
+    },
+    {
+      "type": "text",
+      "id": "right_image_heading",
+      "label": "Right Image Heading",
+      "default": "Men"
+    },
+    {
+      "type": "url",
+      "id": "right_image_link",
+      "label": "Right Image Link"
+    },
+    {
+      "type": "text",
+      "id": "right_image_alt",
+      "label": "Right Image Alt Text",
+      "default": "Men"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two Images",
+      "category": "Image"
+    }
+  ]
+}
+{% endschema %}

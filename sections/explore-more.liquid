@@ -1,0 +1,64 @@
+{% liquid
+  assign explore_more = collection.metafields.custom.explore_more.value
+%}
+
+<script>
+console.log('explore_more',{{ explore_more }})
+</script>
+<style>
+  .explore-more-wrapper {
+    width: 100%;
+    max-width: var(--LAYOUT-WIDTH);
+    margin: 0 auto;
+    padding: 20px var(--outer);
+  }
+
+  .explore-more-list {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  a.explore-more-list-item {
+    border: 1px solid #000000;
+    padding: 2px 10px;
+    border-radius: 25px;
+  }
+</style>
+<div class="explore-more-container">
+  <div class="explore-more-wrapper wrappper">
+    {% if section.settings.title != blank %}
+      <div class="explore-more-title">
+        <h4>{{ section.settings.title }}</h4>
+      </div>
+    {% endif %}
+    <div class="explore-more-list">
+      {% for item in explore_more %}
+        <a href="{{ item.url }}" class="explore-more-list-item">
+          {{ item.title }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Explore More",
+    "settings": [
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Explore More"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Explore More"
+      }
+    ]
+  }
+{% endschema %}

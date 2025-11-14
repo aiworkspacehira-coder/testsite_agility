@@ -1,0 +1,173 @@
+{% schema %}
+{
+  "name": "Video Banner",
+  "tag": "section",
+  "class": "video-banner-section",
+  "settings": [
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL"
+    },
+    {
+      "type": "url",
+      "id": "desktop_video_url",
+      "label": "Desktop Video URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_poster",
+      "label": "Desktop Poster Image"
+    },
+    {
+      "type": "url",
+      "id": "mobile_video_url",
+      "label": "Mobile Video URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_poster",
+      "label": "Mobile Poster Image"
+    },
+    {
+      "type": "text",
+      "id": "desktop_video_height",
+      "label": "Desktop Video Height (e.g. 100vh, 600px, 80%)",
+      "default": "100vh"
+    },
+    {
+      "type": "text",
+      "id": "mobile_video_height",
+      "label": "Mobile Video Height (e.g. 60vh, 300px, 80%)",
+      "default": "60vh"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Looping Video Banner",
+      "category": "Media"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="video-banner-wrapper">
+  <a href="{{ section.settings.link_url | escape }}" class="video-banner-link">
+    <div class="video-touch-blocker"></div>
+    <video
+      id="video-banner"
+      class="video-banner"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      poster="{{ section.settings.desktop_poster | img_url: 'master' }}"
+    >
+      <!-- Source loaded via JS -->
+    </video>
+  </a>
+</div>
+
+<style>
+.video-banner-wrapper {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  line-height: 0;
+}
+
+.video-banner-link {
+  display: block;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.video-banner {
+  display: block;
+  width: 100vw;
+  object-fit: cover;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Invisible blocker to prevent user from tapping on video */
+.video-touch-blocker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Hide all browser UI controls across platforms */
+video::-webkit-media-controls,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-play-button,
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+video::-internal-media-controls-overlay-cast-button {
+  display: none !important;
+}
+
+video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const video = document.getElementById('video-banner');
+  const desktopSrc = "{{ section.settings.desktop_video_url }}";
+  const mobileSrc = "{{ section.settings.mobile_video_url }}";
+  const desktopPoster = "{{ section.settings.desktop_poster | img_url: 'master' }}";
+  const mobilePoster = "{{ section.settings.mobile_poster | img_url: 'master' }}";
+  const desktopHeight = "{{ section.settings.desktop_video_height | escape }}";
+  const mobileHeight = "{{ section.settings.mobile_video_height | escape }}";
+
+  function isMobile() {
+    return window.innerWidth <= 768;
+  }
+
+  function applySettings() {
+    const useMobile = isMobile();
+    const src = useMobile && mobileSrc ? mobileSrc : desktopSrc;
+    const poster = useMobile && mobilePoster ? mobilePoster : desktopPoster;
+    const height = useMobile ? mobileHeight : desktopHeight;
+
+    // Set height
+    video.style.height = height;
+
+    // Set video source
+    const source = document.createElement('source');
+    video.pause();
+    video.innerHTML = '';
+    source.src = src;
+    source.type = 'video/mp4';
+    video.poster = poster;
+    video.appendChild(source);
+    video.load();
+
+    // Try to autoplay
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        console.warn("Autoplay failed silently (usually browser policy).");
+      });
+    }
+  }
+
+  applySettings();
+  window.addEventListener('resize', () => setTimeout(applySettings, 300));
+});
+</script>
